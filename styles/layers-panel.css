@@ -1,0 +1,131 @@
+/* Layers panel (prefix lp-). Rows: grip · thumbnail · name/meta · eye · lock · more. */
+
+/* header action buttons */
+.lp-act { width: 28px; height: 28px; }
+.lp-act .ico { width: 17px; height: 17px; }
+
+/* scrolling list */
+.lp-scroll {
+  position: relative; max-height: 40vh; min-height: 48px; margin: 0 -6px; padding: 3px 6px;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent;
+}
+.lp-rows { display: flex; flex-direction: column; gap: 2px; }
+
+.lp-row {
+  position: relative; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 2px 0 0;
+  border-radius: var(--radius-sm); background: transparent; color: var(--ink); cursor: default;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y;
+  outline: none; transition: background .12s, box-shadow .12s, opacity .12s;
+}
+.lp-row:hover { background: var(--surface-2); }
+.lp-row.lp-active { background: var(--accent-soft); }
+.lp-row.lp-active::before {
+  content: ''; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 0 2px 2px 0; background: var(--accent);
+}
+.lp-row:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* drag handle */
+.lp-handle {
+  flex: none; align-self: stretch; width: 18px; margin-left: 2px; display: flex; align-items: center; justify-content: center;
+  color: var(--ink-3); opacity: .55; cursor: grab; touch-action: none; transition: opacity .12s, color .12s;
+}
+.lp-row:hover .lp-handle, .lp-row.lp-active .lp-handle { opacity: 1; }
+.lp-handle:hover { color: var(--ink-2); }
+
+/* thumbnail */
+.lp-thumb {
+  flex: none; width: 34px; height: 34px; border-radius: 6px; background: var(--surface-3);
+  box-shadow: 0 0 0 1px var(--border-strong); image-rendering: pixelated;
+}
+.lp-row.lp-active .lp-thumb { box-shadow: 0 0 0 1px var(--accent); }
+
+/* name + meta */
+.lp-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-left: 2px; }
+.lp-name { font-size: 12.5px; font-weight: 500; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-row.lp-active .lp-name { font-weight: 600; }
+.lp-meta { display: flex; align-items: center; gap: 5px; min-width: 0; line-height: 1; }
+.lp-meta[hidden], .lp-opv[hidden], .lp-badge[hidden] { display: none; }
+.lp-opv { font: 500 11px/1 var(--font-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.lp-badge {
+  padding: 2px 6px; border-radius: 999px; background: var(--surface-3); color: var(--ink-2);
+  font-size: 11px; font-weight: 500; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lp-row.lp-active .lp-badge { background: var(--surface); }
+
+/* rename */
+.lp-rename { display: none; width: 100%; height: 28px; padding: 0 6px; font-size: 12.5px; }
+.lp-row.lp-renaming .lp-rename { display: block; }
+.lp-row.lp-renaming .lp-name, .lp-row.lp-renaming .lp-meta { display: none; }
+
+/* row buttons */
+.lp-btn {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); transition: background .12s, color .12s, opacity .12s;
+}
+.lp-btn:hover { background: var(--surface-3); color: var(--ink); }
+.lp-row.lp-active .lp-btn:hover { background: var(--surface); }
+.lp-eye[aria-pressed=false] { color: var(--ink-3); }
+.lp-lock[aria-pressed=false] { color: var(--ink-3); opacity: .4; }
+.lp-lock[aria-pressed=true] { color: var(--ink); }
+.lp-row:hover .lp-lock[aria-pressed=false], .lp-lock:focus-visible { opacity: 1; }
+.lp-more { opacity: 0; }
+.lp-row:hover .lp-more, .lp-row:focus-within .lp-more, .lp-row.lp-active .lp-more, .lp-more:focus-visible { opacity: 1; }
+@media (hover: none) {
+  .lp-more { opacity: 1; }
+  .lp-handle { opacity: 1; }
+  .lp-lock[aria-pressed=false] { opacity: .55; }
+}
+
+/* hidden layer: dimmed */
+.lp-row.lp-hidden .lp-thumb, .lp-row.lp-hidden .lp-main { opacity: .42; }
+.lp-row.lp-hidden .lp-name { font-style: italic; }
+
+/* dragging */
+.lp-row.lp-pressed { background: var(--surface-3); transform: scale(.985); }
+.lp-row.lp-lifted {
+  z-index: 3; background: var(--surface-solid); box-shadow: var(--shadow), 0 0 0 1px var(--border-strong);
+  transition: none; cursor: grabbing; will-change: transform;
+}
+.lp-row.lp-lifted.lp-active { background: color-mix(in srgb, var(--accent) 14%, var(--surface-solid)); }
+.lp-scroll.lp-dragging, .lp-scroll.lp-dragging * { cursor: grabbing !important; }
+.lp-scroll.lp-dragging .lp-row:not(.lp-lifted):hover { background: transparent; }
+.lp-scroll.lp-dragging .lp-row.lp-active:not(.lp-lifted):hover { background: var(--accent-soft); }
+.lp-drop {
+  position: absolute; left: 6px; right: 6px; height: 2px; border-radius: 1px; background: var(--accent);
+  pointer-events: none; display: none; z-index: 4;
+}
+.lp-drop::before {
+  content: ''; position: absolute; left: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent);
+}
+.lp-drop.lp-on { display: block; }
+
+/* active layer properties */
+.lp-props {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 12px;
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+}
+.lp-props-label, .lp-dlg-label { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.lp-blend { width: 100%; height: 28px; }
+.lp-op { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lp-op .range { flex: 1 1 auto; width: auto; min-width: 60px; }
+.lp-num { display: inline-flex; align-items: center; gap: 3px; flex: none; color: var(--ink-2); font: 11.5px var(--font-mono); }
+.lp-num-in { width: 50px; height: 28px; padding: 0 4px 0 6px; text-align: right; }
+
+/* filled slider track */
+.range.lp-range::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--accent) 0 var(--lp-fill, 100%), var(--surface-3) var(--lp-fill, 100%) 100%);
+}
+.range.lp-range::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+
+/* properties dialog */
+.lp-dlg { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 14px; padding: 4px 0 2px; }
+.lp-dlg .input[type=text], .lp-dlg .select { width: 100%; }
+
+/* phone: give touch targets a little more room */
+@media (max-width: 560px), (pointer: coarse) {
+  .lp-row { height: 48px; }
+  .lp-btn { width: 32px; height: 32px; }
+  .lp-handle { width: 22px; }
+}
