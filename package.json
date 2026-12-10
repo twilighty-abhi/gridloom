@@ -1,0 +1,43 @@
+{
+  "name": "gridloom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gridloom Studio: a browser pixel-art and grid-design studio (pixel art, tiles, bead and cross-stitch charts, LED matrices) with a Liquid Glass UI.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --dev",
+    "build:plain": "node build.mjs --no-glass",
+    "test": "python3 tools/smoke.py",
+    "test:e2e": "python3 tools/e2e.py --out /tmp/gridloom-e2e"
+  },
+  "keywords": [
+    "pixel-art",
+    "sprite-editor",
+    "grid",
+    "cross-stitch",
+    "perler-beads",
+    "tile-patterns",
+    "liquid-glass"
+  ],
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/twilighty-abhi/gridloom.git"
+  },
+  "homepage": "https://twilighty-abhi.github.io/gridloom/",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.3.5"
+  }
+}

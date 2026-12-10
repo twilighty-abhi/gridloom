@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.lab/
+*.log
+.DS_Store
+.env
+.env.*
+__pycache__/
