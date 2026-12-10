@@ -327,6 +327,7 @@ export function openNewDocDialog() {
   openDialog({
     title: 'New document', width: '780px', className: 'pj-dlg pj-dlg-new', content: root,
     buttons: [
+      ...(commands.has('file.samples') ? [{ label: 'Samples…', onClick: () => { setTimeout(() => runCommand('file.samples'), 0); } }] : []),
       { label: 'Cancel' },
       { label: 'Create', primary: true, onClick: () => {
         const g = size.get();
@@ -1541,7 +1542,7 @@ export function init() {
   addMenuItem('file', { command: 'file.new', group: 'file', order: 10 });
   addMenuItem('file', { command: 'file.open', group: 'file', order: 20 });
   addMenuItem('file', { command: 'file.save', group: 'file', order: 30 });
-  addMenuItem('file', { command: 'file.openSample', group: 'file', order: 40 });
+  // the Samples gallery (io/samples.js) lists this sample in the File menu
   addMenuItem('file', { command: 'file.importImage', group: 'import', order: 10 });
   addMenuItem('image', { command: 'image.resizeCanvas', group: 'size', order: 10 });
   addMenuItem('image', { command: 'image.scale', group: 'size', order: 20 });

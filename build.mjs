@@ -13,7 +13,7 @@ export const MODULES = [
   'tools/draw', 'tools/shapes', 'tools/fill', 'tools/select', 'tools/text',
   'ui/toolbar', 'ui/optionsbar',
   'ui/color-panel', 'ui/palette-panel', 'ui/layers-panel', 'ui/timeline', 'ui/preview-panel',
-  'io/project', 'io/export',
+  'io/project', 'io/export', 'io/samples',
   'features/craft', 'features/effects',
   'ui/menubar', 'ui/command-palette', 'ui/shortcuts',
 ];

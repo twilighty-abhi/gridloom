@@ -1,0 +1,60 @@
+/* io/samples — Samples gallery dialog. Prefix: sm- */
+
+.sm-dlg .dlg-body { padding-top: 2px; padding-bottom: 20px; }
+.sm-intro { margin: 0 0 14px; max-width: 64ch; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+
+.sm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 12px; }
+
+.sm-card {
+  display: flex; flex-direction: column; align-items: stretch; min-width: 0; padding: 0; overflow: hidden;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); color: var(--ink);
+  text-align: left; font: inherit; cursor: pointer;
+  transition: border-color .12s, background .12s, transform .15s;
+}
+.sm-card:hover { border-color: var(--border-strong); background: var(--surface); }
+.sm-card:active { transform: scale(.985); }
+.sm-card:focus-visible { border-color: var(--accent); box-shadow: var(--focus); }
+
+/* thumbnail well: a little piece of the stage with the artwork at an integer scale */
+.sm-thumb {
+  position: relative; display: grid; place-items: center; height: 168px; flex: none;
+  background: color-mix(in srgb, var(--stage-bg) 72%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+.sm-canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; box-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
+.sm-play {
+  position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px;
+  background: rgba(12, 12, 15, .62); color: #f4f4f6; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: background .12s, color .12s;
+}
+.sm-play[hidden] { display: none; }
+.sm-play .ico { margin-left: 2px; }
+.sm-card.playing .sm-play { background: var(--accent-fill); color: var(--accent-ink); }
+
+.sm-info { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px 12px; min-width: 0; }
+.sm-title { display: flex; align-items: baseline; gap: 7px; font-size: 13.5px; font-weight: 600; line-height: 1.25; letter-spacing: -.005em; }
+.sm-num { font: 600 11px var(--font-mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.sm-meta { margin-top: -2px; font: 500 11px var(--font-mono); color: var(--ink-3); letter-spacing: -.01em; }
+.sm-desc { font-size: 12px; line-height: 1.42; color: var(--ink-2); }
+.sm-try { font-size: 11.5px; line-height: 1.4; color: var(--ink-2); }
+.sm-try-k { margin-right: 2px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent-text); }
+.sm-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.sm-tag {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); font-size: 11px; font-weight: 500; white-space: nowrap;
+}
+
+/* phones: one column of compact horizontal cards */
+@media (max-width: 600px) {
+  .sm-dlg .dlg-body { padding-left: 14px; padding-right: 14px; }
+  .sm-intro { font-size: 12px; margin-bottom: 10px; }
+  .sm-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .sm-card { flex-direction: row; min-height: 118px; }
+  .sm-thumb { width: 118px; height: auto; min-height: 118px; border-bottom: 0; border-right: 1px solid var(--border); }
+  .sm-play { top: 6px; right: 6px; width: 22px; height: 22px; }
+  .sm-info { padding: 9px 11px 10px; gap: 4px; }
+  .sm-title { font-size: 13px; }
+  .sm-desc { font-size: 11.5px; }
+  .sm-try { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .sm-card { transition: none; } }
