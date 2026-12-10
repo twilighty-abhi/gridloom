@@ -2795,6 +2795,22 @@ function createEngine(): GlassEngine | null {
 
   let raf = 0
   let last = 0
+  // Gridloom patch (see the frame loop): which glass the pointer is near, from cached host rects.
+  let rectEpoch = 0
+  const nearPointer = (v: GlassView) => {
+    const host = hostOf(v)
+    if (!host) return true
+    const c = v as GlassView & { __rect?: DOMRect; __epoch?: number; __near?: boolean }
+    if (!c.__rect || c.__epoch !== rectEpoch || v.dirty) { c.__rect = host.getBoundingClientRect(); c.__epoch = rectEpoch }
+    const r = c.__rect, m = 160
+    const inside = pointer.active && pointer.x > r.left - m && pointer.x < r.right + m && pointer.y > r.top - m && pointer.y < r.bottom + m
+    const was = !!c.__near
+    c.__near = inside
+    return inside || was
+  }
+  window.addEventListener('scroll', () => { rectEpoch++ }, { passive: true, capture: true })
+  window.addEventListener('resize', () => { rectEpoch++ }, { passive: true })
+  setInterval(() => { rectEpoch++ }, 1000)
   const frame = (now: number) => {
     raf = 0
     if (dead) return
@@ -2838,7 +2854,9 @@ function createEngine(): GlassEngine | null {
       if (melts && v.visible !== shownButtons.has(v)) regroup = true
       if (!v.visible) continue
       const again = v.repaint === true
-      if (moving || glowing || v.dirty || again || relight) {
+      // Gridloom patch: a pointer move relights only glass near the pointer (or that it just left),
+      // so moving over the canvas does not redraw every control in the app.
+      if (moving || glowing || v.dirty || again || (relight && nearPointer(v))) {
         const refresh = v.dirty
         v.dirty = false
         v.repaint = false
