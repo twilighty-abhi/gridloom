@@ -1,0 +1,10 @@
+/* Tailwind v4 for the Liquid Glass kit's utility classes (no preflight: the app has its own base). */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "../vendor/liquid-glass";
+@source "./";
+/* dark: follows the studio's theme attribute, else the OS */
+@custom-variant dark {
+  &:where([data-theme=dark], [data-theme=dark] *) { @slot; }
+  @media (prefers-color-scheme: dark) { &:where(:root:not([data-theme=light]), :root:not([data-theme=light]) *) { @slot; } }
+}
