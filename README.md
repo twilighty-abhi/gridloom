@@ -54,6 +54,10 @@
 - SVG.
 - Code: CSS `box-shadow`, and C arrays (RGB565, RGB888 or 1-bit) for microcontrollers.
 
+**Samples gallery**
+- 11 ready-made drawings under File › Samples gallery…, each with a "try this" hint.
+- Animation and onion skin, a seamless tile, a fuse-bead chart, a cross-stitch sampler, an LED matrix, a Game Boy scene, an icon sheet, a type poster, generative patterns and a Fair Isle knitting chart.
+
 **Interface**
 - Menus and a `Ctrl/⌘ K` command palette over 166 commands.
 - A keyboard shortcut for every tool.
