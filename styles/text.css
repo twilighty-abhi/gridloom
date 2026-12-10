@@ -1,0 +1,82 @@
+/* Pixel text tool + stamp library (prefix tx-) */
+
+/* Hidden field that receives keystrokes for the live pixel text. It sits at the caret so IME
+   popups and mobile keyboards anchor there; the text itself is drawn into the canvas. */
+.tx-input {
+  position: absolute; left: 0; top: 0; z-index: 5;
+  width: 4px; height: 22px; margin: 0; padding: 0; border: 0; outline: none;
+  resize: none; overflow: hidden; white-space: pre;
+  font: 16px/1 var(--font-mono);            /* >= 16px so iOS doesn't zoom on focus */
+  color: transparent; caret-color: transparent; background: transparent;
+  opacity: 0; pointer-events: none;
+}
+
+/* Floating action bar next to the text box */
+.tx-bar {
+  position: absolute; left: 0; top: 0; z-index: 6;
+  display: flex; align-items: center; gap: 2px;
+  padding: 3px; border-radius: 999px;
+  background: var(--glass-fallback-strong); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  color: var(--ink-2); font-size: 11.5px; white-space: nowrap;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  will-change: transform;
+}
+.tx-bar-hint { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px 0 8px; white-space: pre; }
+.tx-bar-hint .kbd { padding: 0 4px; font-size: 11px; line-height: 16px; }
+.tx-bar-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink-2); flex: none;
+  transition: background .12s, color .12s;
+}
+.tx-bar-btn:hover { background: var(--surface-3); color: var(--ink); }
+.tx-bar-btn.tx-ok { background: var(--accent); color: var(--accent-ink); }
+.tx-bar-btn.tx-ok:hover { background: var(--accent-hover); color: var(--accent-ink); }
+.tx-bar-btn:focus-visible { box-shadow: var(--focus); }
+@media (max-width: 560px) {
+  .tx-bar-hint { display: none; }
+  .tx-bar-btn { width: 34px; height: 34px; }
+}
+@media (pointer: coarse) { .tx-bar-hint { display: none; } }
+
+/* ---------------- stamp library dialog ---------------- */
+.tx-lib { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.tx-lib-head { display: flex; align-items: center; gap: 8px; position: sticky; top: -8px; z-index: 1; margin: 0 -22px; padding: 8px 22px 6px; background: var(--g-sticky); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.tx-lib-search { flex: 1; min-width: 0; }
+.tx-lib-new { flex: none; }
+.tx-lib-new .ico { width: 16px; height: 16px; }
+.tx-lib-body { display: flex; flex-direction: column; gap: 14px; }
+.tx-lib-title { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: var(--ink-2); }
+.tx-lib-count { font: 11px var(--font-mono); color: var(--ink-3); }
+.tx-lib-empty { margin: 0; padding: 14px; border: 1px dashed var(--border-strong); border-radius: var(--radius); color: var(--ink-3); font-size: 12px; text-align: center; line-height: 1.5; }
+.tx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.tx-card-wrap { position: relative; min-width: 0; }
+.tx-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 92px; padding: 10px 4px 8px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); color: var(--ink);
+  transition: border-color .12s, background .12s, transform .12s;
+}
+.tx-card:hover { border-color: var(--border-strong); background: var(--surface-3); }
+.tx-card:active { transform: scale(.97); }
+.tx-card.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.tx-card-pic {
+  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 6px;
+  background-color: #f4f4f6;
+  background-image: linear-gradient(45deg, #dedee3 25%, transparent 25%, transparent 75%, #dedee3 75%),
+                    linear-gradient(45deg, #dedee3 25%, transparent 25%, transparent 75%, #dedee3 75%);
+  background-size: 8px 8px; background-position: 0 0, 4px 4px;
+}
+.tx-card-img { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.tx-card-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--ink-2); padding: 0 2px; }
+.tx-card.on .tx-card-name { color: var(--ink); font-weight: 500; }
+.tx-card-del { position: absolute; top: 3px; right: 3px; width: 28px; height: 28px; background: var(--surface); border: 1px solid var(--border); opacity: 0; transition: opacity .12s; }
+.tx-card-wrap:hover .tx-card-del, .tx-card-del:focus-visible { opacity: 1; }
+.tx-card-del:hover { color: var(--danger); background: var(--surface); }
+@media (hover: none) { .tx-card-del { opacity: 1; } }
+@media (max-width: 420px) {
+  .tx-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+  .tx-card { min-height: 84px; }
+  .tx-card-pic { width: 48px; height: 48px; }
+}
