@@ -1,0 +1,280 @@
+/* VOICE: a precise maker's workbench — quiet chrome, the canvas is the hero.
+   IDEA: a loom / cutting mat: graphite frame, a bright grid in the middle, one vermilion thread of accent.
+   PICTURE: the live pixel canvas fills the stage; panels stay small and dense.
+   COLOUR and TYPE: graphite neutrals, vermilion #ff5b37 accent; Instrument Sans UI, JetBrains Mono numbers, Silkscreen wordmark.
+   LAYOUT: menubar / options bar on top, tools left, stage centre, panels right, frames timeline under the stage. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#eeeeec, #111113);
+  --surface: light-dark(#ffffff, #1a1a1e);
+  --surface-2: light-dark(#f5f5f3, #222227);
+  --surface-3: light-dark(#e9e9e6, #2b2b31);
+  --border: light-dark(#dadad6, #2d2d34);
+  --border-strong: light-dark(#c4c4bf, #3c3c45);
+  --ink: light-dark(#17171a, #ededf1);
+  --ink-2: light-dark(#4a4a52, #c8c8d0);   /* >= 4.5:1 on frosted glass, both themes */
+  --ink-3: light-dark(#63636c, #aaaab5);
+  --accent: #ff5b37;
+  --accent-hover: #ff7655;
+  --accent-fill: #d93512;        /* filled buttons: white text at 4.7:1 */
+  --accent-fill-hover: #c42e0e;
+  --accent-soft: light-dark(#ffe6df, #3a1d16);
+  --accent-ink: #ffffff;
+  --accent-text: light-dark(#ad2e17, #ff8a6e);   /* the accent as small text: 4.5:1 on glass */
+  --danger: light-dark(#d62d2d, #ff5f5f);
+  --success: light-dark(#14894b, #45d483);
+  --warn: light-dark(#a86200, #ffb547);
+  --stage-bg: light-dark(#dcdcd8, #0b0b0d);
+  --focus: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+  --shadow: 0 10px 30px -10px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.12);
+  --radius: 12px;      /* tiles inside cards */
+  --radius-sm: 10px;   /* controls (or a pill) */
+  --font-ui: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-pixel: 'Silkscreen', var(--font-mono);
+  --menubar-h: 44px;
+  --optionsbar-h: 42px;
+  --toolbar-w: 52px;
+  --sidebar-w: 292px;
+  --status-h: 26px;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 13px/1.4 var(--font-ui); overflow: hidden;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: none; box-shadow: var(--focus); }
+.ico { display: block; flex: none; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------------- app layout: floating liquid-glass chrome over a full-bleed canvas ---------------- */
+:root {
+  --chrome-float: 1;            /* read by stageInsets(): chrome floats over the stage */
+  --gap: 10px;
+  --chrome-top: calc(var(--gap) * 2 + var(--menubar-h));
+  --chrome-left: calc(var(--gap) * 2 + var(--toolbar-w));
+  --chrome-right: calc(var(--gap) * 2 + var(--sidebar-w));
+  --glass-fallback: light-dark(rgba(255,255,255,.72), rgba(30,30,34,.66));
+  --glass-fallback-strong: light-dark(rgba(250,250,250,.8), rgba(24,24,27,.8));
+  --glass-line: light-dark(rgba(0,0,0,.08), rgba(255,255,255,.14));
+  --glass-shadow: 0 12px 32px -12px rgba(0,0,0,.28), 0 2px 8px rgba(0,0,0,.08);
+  --glass-shadow-lg: 0 28px 70px -18px rgba(0,0,0,.34), 0 4px 14px rgba(0,0,0,.08);
+  --card-radius: 18px;
+  /* what sits ON glass: translucent fills, so the glass reads through (see the glass scope below) */
+  --g-raised: light-dark(rgba(255,255,255,.62), rgba(255,255,255,.08));
+  --g-well: light-dark(rgba(255,255,255,.58), rgba(0,0,0,.22));
+  --g-hover: light-dark(rgba(0,0,0,.055), rgba(255,255,255,.09));
+  --g-line: light-dark(rgba(0,0,0,.085), rgba(255,255,255,.1));
+  --g-line-strong: light-dark(rgba(0,0,0,.14), rgba(255,255,255,.17));
+  --g-field: light-dark(rgba(255,255,255,.7), rgba(10,10,12,.34));
+  --g-field-line: light-dark(rgba(0,0,0,.1), rgba(255,255,255,.14));
+  --g-accent-soft: light-dark(rgba(255,91,55,.14), rgba(255,91,55,.2));
+  --surface-solid: light-dark(#ffffff, #1a1a1e);
+  --g-sticky: light-dark(rgba(248,248,247,.84), rgba(26,26,29,.84));   /* sticky headers inside glass: frosted */
+  --seg-highlight: light-dark(#ffffff, #45454c);   /* GlassTabs' resting pill (bg-white / neutral-700) */
+  --lens-tool: light-dark(#ffe1d8, #4a2419);        /* the active tool's pill: opaque, the lens takes its colour */
+}
+/* Everything inside glass (chrome cards, panels, menus, dialogs, popovers) uses translucent neutrals:
+   modules keep writing var(--surface*) / var(--border*), and the glass shows through them. */
+:is(#menubar, #optionsbar, #toolbar, #sidebar, #timeline, #statusbar, .vp-zoom, .menu, .dlg, .cpal, .tl-pop, .mb-drawer) {
+  --surface: var(--g-raised); --surface-2: var(--g-well); --surface-3: var(--g-hover);
+  --border: var(--g-line); --border-strong: var(--g-line-strong); --accent-soft: var(--g-accent-soft);
+}
+#app { position: fixed; inset: 0; overflow: hidden; }
+.stage {
+  position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+  background:
+    radial-gradient(60% 55% at 12% 8%, light-dark(rgba(255,91,55,.16), rgba(255,91,55,.20)), transparent 70%),
+    radial-gradient(55% 60% at 92% 90%, light-dark(rgba(73,108,255,.16), rgba(73,108,255,.22)), transparent 70%),
+    radial-gradient(45% 50% at 85% 10%, light-dark(rgba(19,196,163,.14), rgba(19,196,163,.16)), transparent 70%),
+    radial-gradient(circle at 1px 1px, light-dark(rgba(0,0,0,.07), rgba(255,255,255,.06)) 1px, transparent 1.4px) 0 0 / 22px 22px,
+    var(--stage-bg);
+}
+/* the floating cards (glass draws their face; this is the look before it does, or without WebGL2) */
+#menubar, #optionsbar, #toolbar, #timeline, #statusbar, #sidebar > .panel {
+  position: absolute; z-index: 20;
+  background: var(--glass-fallback); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+  border-radius: var(--card-radius);
+}
+#menubar { top: var(--gap); left: var(--gap); right: var(--gap); height: var(--menubar-h); display: flex; align-items: center; gap: 4px; padding: 0 8px; z-index: 30; border-radius: 16px; }
+#optionsbar { top: var(--chrome-top); left: var(--chrome-left); right: var(--chrome-right); height: var(--optionsbar-h); display: flex; align-items: center; gap: 10px; padding: 0 12px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; border-radius: 14px; }
+.optionsbar::-webkit-scrollbar { display: none; }
+#toolbar { top: var(--chrome-top); left: var(--gap); width: var(--toolbar-w); max-height: calc(100% - var(--chrome-top) - var(--gap)); overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.toolbar::-webkit-scrollbar { display: none; }
+#sidebar { position: absolute; top: var(--chrome-top); right: var(--gap); bottom: var(--gap); width: var(--sidebar-w); z-index: 20; display: flex; flex-direction: column; gap: var(--gap); overflow-y: auto; overflow-x: hidden; padding-bottom: 2px; scrollbar-width: none; }
+.sidebar::-webkit-scrollbar { display: none; }
+#timeline { left: var(--chrome-left); right: var(--chrome-right); bottom: calc(var(--gap) * 2 + var(--status-h)); min-height: 0; border-radius: 16px; overflow: hidden; }
+#statusbar { left: var(--chrome-left); right: var(--chrome-right); bottom: var(--gap); height: var(--status-h); display: flex; align-items: center; gap: 14px; padding: 0 14px; color: var(--ink-2); font: 11.5px/1 var(--font-mono); white-space: nowrap; overflow: hidden; border-radius: 999px; }
+body.mb-sidebar-hidden { --sidebar-w: 0px; --chrome-right: var(--gap); }
+body.mb-sidebar-hidden #sidebar { display: none; }
+
+/* sidebar panels: each one its own glass card */
+#sidebar > .panel { position: relative; flex: none; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 38px; padding: 0 8px 0 14px; }
+.panel-head h2 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .01em; color: var(--ink-2); cursor: pointer; user-select: none; display: flex; align-items: center; gap: 6px; flex: 1; height: 100%; }
+.panel-head h2::before { content: ''; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; transition: transform .15s; }
+.panel.collapsed .panel-head h2::before { transform: rotate(-90deg); }
+.panel.collapsed .panel-body, .panel.collapsed .panel-actions { display: none; }
+.panel-actions { display: flex; align-items: center; gap: 2px; }
+.panel-body { padding: 2px 14px 14px; }
+
+/* mobile: the panels column becomes a drawer of glass cards */
+.sidebar-toggle { display: none; }
+@media (max-width: 860px) {
+  :root { --sidebar-w: 0px; --chrome-right: var(--gap); }
+  #sidebar { top: calc(var(--gap) * 2 + var(--menubar-h)); width: min(320px, calc(100vw - 2 * var(--gap))); transform: translateX(calc(100% + 2 * var(--gap))); transition: transform .22s ease; z-index: 40; }
+  body.sidebar-open #sidebar { transform: none; }
+  .sidebar-toggle { display: inline-flex; }
+}
+@media (max-width: 560px) {
+  :root { --toolbar-w: 46px; --optionsbar-h: 40px; --gap: 8px; }
+  #statusbar { font-size: 10.5px; gap: 10px; }
+}
+
+/* glass hosts: no CSS face once the kit's glass draws (GLASS_CSS strips bg/border/shadow) */
+.gl-native { position: absolute !important; opacity: 0 !important; pointer-events: none !important; width: 1px !important; height: 1px !important; margin: 0 !important; }
+/* the kit's Switch (sm: 50×22) and RangeSlider (sm: 8px track, 25px tall) in place of the inputs */
+.gl-switch { display: inline-flex; align-items: center; flex: none; line-height: 0; }
+.gl-range { display: inline-flex; align-items: center; min-width: 60px; flex: none; height: 28px; }
+.gl-range > * { width: 100%; max-width: none !important; }
+.gl-range [role=slider], .gl-range input { outline: none; }
+#glass-root { position: fixed; z-index: 1100; }
+/* small controls become tinted glass droplets: their CSS background is the glass colour, so the
+   droplet exists only while there is a fill (hover, pressed, on) */
+html[data-glass=on] .icon-btn { background: transparent; }
+html[data-glass=on] .icon-btn:hover:not(:disabled) { background: light-dark(rgba(255,255,255,.78), rgba(255,255,255,.14)); color: var(--ink); }
+html[data-glass=on] .icon-btn.on, html[data-glass=on] .icon-btn[aria-pressed=true] { background: light-dark(#ffe1d8, #4a2419); color: var(--accent); }
+html[data-glass=on] .icon-btn:disabled { background: transparent; }
+
+/* surfaces that open over the page (dialogs, menus, palette, popovers, the phone drawer): this is their
+   look before the glass draws and without WebGL2: frosted with backdrop-filter */
+:is(.menu, .dlg, .cpal, .tl-pop, .mb-drawer) {
+  background: var(--glass-fallback-strong); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow-lg);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+}
+/* clear glass takes its tone from the colour behind its parent: the dims are drawn by ::before, so the
+   parent of a dialog / palette / drawer stays the page (light glass on a light page, dark on dark) */
+.dlg-backdrop, .cpal-backdrop, .mb-drawer-backdrop { background: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; isolation: isolate; }
+.dlg-backdrop::before, .cpal-backdrop::before, .mb-drawer-backdrop::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: rgba(0,0,0,.3); transition: opacity .2s ease;
+}
+.dlg-backdrop.fx-backdrop::before { display: none; }
+.mb-drawer-backdrop:not(.open)::before { opacity: 0; }
+
+/* boot splash */
+.boot { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 100; transition: opacity .25s; }
+.boot.done { opacity: 0; pointer-events: none; }
+.boot-mark { font: 28px var(--font-pixel); color: var(--accent); letter-spacing: .04em; }
+
+/* ---------------- controls ---------------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 500; white-space: nowrap; transition: background .12s, border-color .12s; }
+.btn:hover { background: light-dark(rgba(255,255,255,.88), rgba(255,255,255,.14)); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn-primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-ink); font-weight: 600; }
+.btn-primary:hover { background: var(--accent-fill-hover); border-color: var(--accent-fill-hover); }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-sm { height: 26px; padding: 0 11px; font-size: 12px; }
+.btn-block { width: 100%; }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); flex: none; transition: background .12s, color .12s; }
+.icon-btn:hover { background: var(--surface-3); color: var(--ink); }
+.icon-btn.on, .icon-btn[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); }
+.icon-btn:disabled { opacity: .35; cursor: default; background: transparent; }
+.icon-btn.sm { width: 24px; height: 24px; }
+.input, .select { height: 30px; padding: 0 9px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); font-size: 12.5px; }
+.input:focus, .select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.input::placeholder { color: var(--ink-3); }
+/* fields on glass: GlassInput's frosted field (white/70 · neutral-900/70, a hairline, a soft inner shade).
+   :where() keeps this at class specificity, so module states (invalid, focus) still win. */
+:where(#menubar, #optionsbar, #toolbar, #sidebar, #timeline, #statusbar, .menu, .dlg, .cpal, .tl-pop, .mb-drawer) :is(.input, .select) {
+  background-color: var(--g-field); border-color: var(--g-field-line); box-shadow: inset 0 1px 2px light-dark(rgba(0,0,0,.05), rgba(0,0,0,.25));
+}
+:where(#menubar, #optionsbar, #toolbar, #sidebar, #timeline, #statusbar, .menu, .dlg, .cpal, .tl-pop, .mb-drawer) :is(.input, .select):focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px light-dark(rgba(255,91,55,.18), rgba(255,91,55,.28));
+}
+.pj-dim .input, .ex-file .ex-filename, .cp-num .cp-num-in { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+select.select option { background: var(--surface-solid); color: var(--ink); }
+input[type=number].input { font-family: var(--font-mono); font-size: 12.5px; }
+textarea.input { height: auto; padding: 8px; font-family: var(--font-mono); font-size: 12px; resize: vertical; width: 100%; }
+.field { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; color: var(--ink-2); font-size: 12px; }
+.field-col { flex-direction: column; align-items: stretch; gap: 4px; }
+.field-label { color: var(--ink-2); }
+.range-out { font: 11.5px var(--font-mono); color: var(--ink); min-width: 2.6em; text-align: right; }
+.range { -webkit-appearance: none; appearance: none; width: 110px; height: 18px; background: transparent; }
+.range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--surface-3); }
+.range::-moz-range-track { height: 4px; border-radius: 2px; background: var(--surface-3); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--ink); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border-strong); }
+.range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); border: 2px solid var(--surface); }
+.seg { position: relative; isolation: isolate; display: inline-flex; padding: 2px; gap: 2px; border-radius: 999px; background: light-dark(rgba(0,0,0,.06), rgba(255,255,255,.09)); }
+.seg-btn { position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 26px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font-size: 12px; font-weight: 500; transition: color .2s; }
+.seg-btn:hover { color: var(--ink); }
+.seg-btn.on { background: var(--seg-highlight); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.05); }
+/* the kit's lens (GlassLens, bridge.tsx): the flat highlight is the selected pill; while the glass lens
+   is out the highlight hides (data-glass-moving) and the selected label reads as unselected (-traveling) */
+.gl-hl { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--seg-highlight); box-shadow: 0 1px 3px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.05); pointer-events: none; }
+.seg-btn:has(> .gl-hl), .tb-btn:has(> .gl-hl) { background: transparent !important; box-shadow: none !important; }
+[data-glass-moving] .gl-hl { opacity: 0; }
+[data-glass-moving] .seg-btn { transition: none; }
+.seg[data-glass-traveling] .seg-btn.on { color: var(--ink-2); }
+.switch { -webkit-appearance: none; appearance: none; width: 30px; height: 18px; border-radius: 9px; background: var(--surface-3); border: 1px solid var(--border-strong); position: relative; cursor: pointer; flex: none; margin: 0; transition: background .15s; }
+.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-2); transition: transform .15s, background .15s; }
+.switch:checked { background: var(--accent); border-color: var(--accent); }
+.switch:checked::after { transform: translateX(12px); background: #fff; }
+.toggle-field { cursor: pointer; }
+.sep-v { width: 1px; height: 20px; background: var(--border); flex: none; }
+.swatch { width: 20px; height: 20px; border-radius: 4px; border: 1px solid rgba(0,0,0,.18); flex: none; background-image: linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,#fff 25%,#fff 75%,#ccc 75%); background-size: 8px 8px; background-position: 0 0, 4px 4px; position: relative; overflow: hidden; }
+.swatch > i { position: absolute; inset: 0; }
+.kbd { display: inline-block; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--border-strong); background: var(--surface-2); font: 11px var(--font-mono); color: var(--ink-2); }
+.muted { color: var(--ink-2); }
+.small { font-size: 11.5px; }
+.row { display: flex; align-items: center; gap: 8px; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.grid-2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+.scroll { overflow: auto; }
+.empty { padding: 16px; text-align: center; color: var(--ink-3); font-size: 12px; }
+
+/* ---------------- menus ---------------- */
+.menu { position: fixed; z-index: 1000; min-width: 220px; padding: 6px; border-radius: 16px; }
+.menu-item { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 6px; width: 100%; height: 30px; padding: 0 10px 0 8px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font-size: 12.5px; font-weight: 500; text-align: left; }
+.menu-item:hover:not(:disabled), .menu-item:focus-visible { background: color-mix(in srgb, currentColor 10%, transparent); color: var(--ink); box-shadow: none; }
+.menu-item:hover:not(:disabled) .menu-kbd { color: var(--ink-2); }
+.menu-item:disabled { color: var(--ink-3); opacity: .7; cursor: default; }
+.menu-item.danger, .menu-item.danger:hover:not(:disabled) { color: var(--danger); }
+.menu-check { font-size: 11px; text-align: center; }
+.menu-kbd { font: 11px var(--font-mono); color: var(--ink-3); }
+.menu-sep { height: 1px; margin: 5px 10px; background: var(--border); }
+
+/* ---------------- dialogs ---------------- */
+.dlg-backdrop { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 16px; animation: dlg-fade .2s ease-out; }
+/* GlassDialog's pane: the page dims (30%), the pane rises a little past its size and settles; its
+   buttons are capsules and its corners are the buttons' grown by the space around them */
+.dlg { max-width: calc(100vw - 24px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; border-radius: 26px; color: var(--ink); animation: dlg-pop .5s linear(0, 0.094, 0.303, 0.54, 0.752, 0.914, 1.02, 1.076, 1.094, 1.089, 1.07, 1.048, 1.027, 1.011, 1, 0.993, 0.991, 0.991, 0.993, 0.995, 1); }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 12px 6px 22px; }
+.dlg-head h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.005em; }
+.dlg-head .icon-btn { width: 30px; height: 30px; }
+.dlg-body { padding: 8px 22px 14px; overflow: auto; }
+.dlg-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 6px 14px 14px; flex-wrap: wrap; }
+.dlg-foot .btn { height: 36px; min-width: 96px; padding: 0 18px; font-size: 13px; }
+.dlg-text { margin: 0; color: var(--ink-2); line-height: 1.5; }
+@keyframes dlg-fade { from { opacity: 0; } }
+@keyframes dlg-pop { from { opacity: 0; scale: .92; } 40% { opacity: 1; } }
+
+/* ---------------- toasts ---------------- */
+.toasts { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 1100; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.toast { padding: 9px 16px; border-radius: 999px; background: var(--glass-fallback-strong); color: var(--ink); border: 1px solid var(--glass-line); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); font-size: 12.5px; font-weight: 500; box-shadow: var(--glass-shadow-lg); animation: dlg-pop .3s ease; max-width: 90vw; text-align: center; }
+.toast-error { background: var(--danger); color: #fff; }
+.toast-warn { background: var(--warn); color: #111; }
+.toast-success { background: var(--success); color: #062a14; }
+.toast.out { opacity: 0; transition: opacity .25s; }
+
+/* scrollbars */
+.sidebar, .scroll, .dlg-body { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
