@@ -2,7 +2,7 @@
 
 **A pixel-art and grid-design studio that runs in your browser.** Draw on a cell grid with layers and animation frames. It handles sprites, seamless tile patterns, fuse-bead and cross-stitch charts, and LED-matrix art, and exports PNG, GIF, SVG, sprite sheets or code. The interface is built from the [Liquid Glass](https://liquidglass.onemorethink.dev) kit: the canvas runs full-bleed, and the toolbar, panels and timeline float over it as glass.
 
-**Try it:** https://twilighty-abhi.github.io/gridloom/
+**Try it:** https://gridloom-eight.vercel.app
 
 ![Gridloom Studio, light theme](docs/screenshot-light.png)
 
